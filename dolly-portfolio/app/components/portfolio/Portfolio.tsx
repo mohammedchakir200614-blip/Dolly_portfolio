@@ -14,6 +14,12 @@ function getEmbedUrl(url: string): string {
       return `https://www.tiktok.com/embed/v2/${match[1]}`;
     }
   }
+  if (url.includes('youtube.com/shorts/') || url.includes('youtu.be/')) {
+    const match = url.match(/shorts\/([a-zA-Z0-9_-]+)/) || url.match(/youtu\.be\/([a-zA-Z0-9_-]+)/);
+    if (match && match[1]) {
+      return `https://www.youtube.com/embed/${match[1]}?autoplay=1`;
+    }
+  }
   return url;
 }
 
@@ -70,7 +76,7 @@ export default function Portfolio() {
             className="section-heading"
             style={{ fontSize: 'clamp(2.2rem, 3.8vw, 4rem)' }}
           >
-            Cinematic{' '}
+            All{' '}
             <span style={{ color: 'var(--gold)' }}>Projects</span>
           </h2>
         </motion.div>
@@ -236,7 +242,7 @@ export default function Portfolio() {
                     el.style.borderColor = 'rgba(255,255,255,0.1)';
                   }}
                 >
-                  <span>Watch Film</span>
+                  <span>Watch</span>
                   <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
                 </button>
               </div>

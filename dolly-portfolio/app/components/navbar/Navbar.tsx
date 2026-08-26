@@ -84,28 +84,29 @@ export default function Navbar() {
           WebkitBackdropFilter: 'blur(24px) saturate(1.4)',
           transition: 'background 0.4s ease, border-color 0.4s ease, box-shadow 0.4s ease',
         }}
-        className="fixed top-4 left-1/2 z-50 w-[calc(100%-2rem)] max-w-[1400px] rounded-full border"
+        className="fixed top-4 left-1/2 z-50 w-[calc(100%-2.5rem)] max-w-[1320px] rounded-full border px-6 sm:px-10 lg:px-14"
         role="navigation"
         aria-label="Main navigation"
       >
-        <div className="flex h-[62px] items-center justify-between px-6 lg:px-10">
+        {/* Main inner container with generous horizontal padding stepping elements back from outer rounded border */}
+        <div className="flex h-[70px] items-center justify-between px-2 sm:px-4 lg:px-6">
 
-          {/* Brand Logo */}
+          {/* DOLLY Logo — Stepped back from left outer border edge */}
           <a
             href="#home"
             id="nav-logo"
             onClick={(e) => scrollToSection(e, '#home')}
             className="relative z-10 flex items-center group"
-            aria-label="DOOLLY — back to top"
+            aria-label="DOLLY — back to top"
           >
             <span
-              style={{ fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: '1.25rem', letterSpacing: '0.12em' }}
+              style={{ fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: '1.4rem', letterSpacing: '0.12em' }}
               className="text-white"
             >
-              DOOLLY
+              DOLLY
             </span>
             <span
-              style={{ fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: '1.4rem', color: 'var(--gold)' }}
+              style={{ fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: '1.55rem', color: 'var(--gold)' }}
               className="group-hover:scale-125 transition-transform duration-300 inline-block"
             >
               .
@@ -113,7 +114,7 @@ export default function Navbar() {
           </a>
 
           {/* Desktop Nav Links */}
-          <div className="hidden lg:flex items-center gap-2 xl:gap-4">
+          <div className="hidden lg:flex items-center gap-3 xl:gap-6 mx-auto">
             {navItems.map((item) => {
               const isActive = activeSection === item.href.replace('#', '');
               return (
@@ -122,11 +123,11 @@ export default function Navbar() {
                   id={`nav-${item.name.toLowerCase()}`}
                   href={item.href}
                   onClick={(e) => scrollToSection(e, item.href)}
-                  style={{ fontFamily: 'var(--font-display)', fontSize: '0.82rem' }}
+                  style={{ fontFamily: 'var(--font-display)', fontSize: '0.92rem' }}
                   className={`relative px-4 py-2.5 font-medium transition-colors duration-300 rounded-full ${
                     isActive
                       ? 'text-white font-semibold'
-                      : 'text-white/55 hover:text-white/90'
+                      : 'text-white/60 hover:text-white'
                   }`}
                 >
                   {isActive && (
@@ -146,23 +147,23 @@ export default function Navbar() {
             })}
           </div>
 
-          {/* Let's Talk CTA */}
+          {/* Let's Talk CTA — Stepped back from right outer border edge */}
           <div className="hidden lg:block">
             <a
               href="#contact"
               id="nav-cta"
               onClick={(e) => scrollToSection(e, '#contact')}
-              className="btn-shine inline-flex items-center gap-2 rounded-full px-6 py-2.5 text-black font-semibold transition-all hover:scale-105"
+              className="btn-shine inline-flex items-center gap-2.5 rounded-full px-6 py-2.5 text-black font-semibold transition-all hover:scale-105"
               style={{
                 background: 'var(--gold)',
                 fontFamily: 'var(--font-display)',
-                fontSize: '0.8rem',
+                fontSize: '0.9rem',
                 letterSpacing: '0.02em',
                 boxShadow: '0 4px 22px rgba(212,175,55,0.32)',
               }}
             >
               <span>Let's Talk</span>
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true">
                 <path d="M5 12h14M12 5l7 7-7 7" />
               </svg>
             </a>
@@ -205,7 +206,7 @@ export default function Navbar() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -12 }}
             transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
-            className="fixed left-4 right-4 top-[76px] z-40 lg:hidden overflow-hidden rounded-3xl border shadow-2xl"
+            className="fixed left-4 right-4 top-[84px] z-40 lg:hidden overflow-hidden rounded-3xl border shadow-2xl"
             style={{
               background: 'rgba(8,8,8,0.97)',
               borderColor: 'rgba(212,175,55,0.28)',
@@ -229,7 +230,7 @@ export default function Navbar() {
                       href={item.href}
                       id={`mobile-nav-${item.name.toLowerCase()}`}
                       onClick={(e) => scrollToSection(e, item.href)}
-                      className={`block py-3.5 px-5 rounded-2xl text-[0.95rem] font-medium transition-all ${
+                      className={`block py-3.5 px-5 rounded-2xl text-[1rem] font-medium transition-all ${
                         isActive
                           ? 'font-semibold'
                           : 'text-white/65 hover:bg-white/5 hover:text-white'
@@ -252,7 +253,7 @@ export default function Navbar() {
                   href="#contact"
                   id="mobile-nav-cta"
                   onClick={(e) => scrollToSection(e, '#contact')}
-                  className="flex w-full items-center justify-center gap-2.5 rounded-full py-3.5 text-[0.9rem] font-semibold text-black transition-all"
+                  className="flex w-full items-center justify-center gap-2.5 rounded-full py-3.5 text-[0.95rem] font-semibold text-black transition-all"
                   style={{ background: 'var(--gold)', fontFamily: 'var(--font-display)' }}
                 >
                   Let's Talk
