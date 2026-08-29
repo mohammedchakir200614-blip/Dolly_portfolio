@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useCallback } from 'react';
 import { ArrowUp } from 'lucide-react';
 import { FaInstagram, FaVimeoV, FaYoutube, FaLinkedin, FaTiktok, FaBehance } from 'react-icons/fa';
 import { socials } from '@/app/data/data';
@@ -18,14 +18,14 @@ const getSocialIcon = (iconName: string): React.ElementType => {
 };
 
 export default function Footer() {
-  const scrollToTop = () => {
+  const scrollToTop = useCallback(() => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
+  }, []);
 
-  const scrollTo = (id: string) => {
+  const scrollTo = useCallback((id: string) => {
     const el = document.getElementById(id);
     if (el) el.scrollIntoView({ behavior: 'smooth' });
-  };
+  }, []);
 
   return (
     <footer
@@ -53,8 +53,6 @@ export default function Footer() {
             </a>
           </div>
 
-
-
           {/* Socials & Back to Top */}
           <div className="flex items-center gap-4">
             <div className="flex items-center gap-2">
@@ -78,23 +76,10 @@ export default function Footer() {
 
             <button
               onClick={scrollToTop}
-              className="flex items-center justify-center transition-all cursor-pointer rounded-full"
+              className="flex items-center justify-center transition-all cursor-pointer rounded-full bg-[rgba(212,175,55,0.12)] text-[var(--gold)] border border-[rgba(212,175,55,0.28)] hover:bg-[var(--gold)] hover:text-black"
               style={{
                 width: '40px',
                 height: '40px',
-                background: 'rgba(212,175,55,0.12)',
-                border: '1px solid rgba(212,175,55,0.28)',
-                color: 'var(--gold)',
-              }}
-              onMouseEnter={(e) => {
-                const el = e.currentTarget;
-                el.style.background = 'var(--gold)';
-                el.style.color = '#000';
-              }}
-              onMouseLeave={(e) => {
-                const el = e.currentTarget;
-                el.style.background = 'rgba(212,175,55,0.12)';
-                el.style.color = 'var(--gold)';
               }}
               aria-label="Back to Top"
             >

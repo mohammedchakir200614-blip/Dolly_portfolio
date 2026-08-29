@@ -1,9 +1,8 @@
 'use client';
 
-import React, { useRef, useEffect, useState } from 'react';
+import React, { useRef, useState, useEffect, memo, useCallback, useMemo } from 'react';
 import Image from 'next/image';
 import { motion, useMotionValue, useSpring, useTransform, AnimatePresence, Variants } from 'framer-motion';
-import gsap from 'gsap';
 import { FaInstagram, FaBehance, FaYoutube, FaTiktok } from 'react-icons/fa';
 import { heroData, socials } from '@/app/data/data';
 
@@ -14,7 +13,7 @@ const socialIconMap: Record<string, React.ElementType> = {
   tiktok:    FaTiktok,
 };
 
-/* ── Split Text Animation for "Hello, I'm Dolly" (Triggers every 7s) ── */
+/* ── Split Text Animation for "Hello, I'm Dolly" ── */
 const containerVariants: Variants = {
   hidden: { opacity: 0 },
   visible: {
@@ -27,33 +26,33 @@ const containerVariants: Variants = {
 };
 
 const charVariants: Variants = {
-  hidden: { opacity: 0, y: 50, rotateX: -55, scale: 0.8 },
+  hidden: { opacity: 0, y: 30, rotateX: -45, scale: 0.85 },
   visible: {
     opacity: 1,
     y: 0,
     rotateX: 0,
     scale: 1,
     transition: {
-      duration: 0.75,
-      ease: 'easeOut',
+      duration: 0.65,
+      ease: [0.22, 1, 0.36, 1],
     },
   },
 };
 
-function AnimatedHelloDolly() {
+const line1Chars = Array.from("Hello,");
+const line2CharsPrefix = Array.from("I'm ");
+const line2CharsDolly = Array.from("Dolly");
+
+const AnimatedHelloDolly = memo(function AnimatedHelloDolly() {
   const [key, setKey] = useState(0);
 
   useEffect(() => {
     const timer = setInterval(() => {
       setKey((prev) => prev + 1);
-    }, 7000); // Re-triggers split text animation every 7 seconds
+    }, 7000);
 
     return () => clearInterval(timer);
   }, []);
-
-  const line1Chars = Array.from("Hello,");
-  const line2CharsPrefix = Array.from("I'm ");
-  const line2CharsDolly = Array.from("Dolly");
 
   return (
     <div style={{ perspective: '1000px' }} className="mb-6">
@@ -73,59 +72,60 @@ function AnimatedHelloDolly() {
             color: '#fff',
           }}
         >
-        {/* Line 1: Hello, */}
-        <span className="inline-block whitespace-nowrap">
-          {line1Chars.map((char, index) => (
-            <motion.span
-              key={`line1-${index}`}
-              variants={charVariants}
-              className="inline-block"
-              style={{ transformStyle: 'preserve-3d' }}
-            >
-              {char}
-            </motion.span>
-          ))}
-        </span>
+          {/* Line 1: Hello, */}
+          <span className="inline-block whitespace-nowrap">
+            {line1Chars.map((char, index) => (
+              <motion.span
+                key={`line1-${index}`}
+                variants={charVariants}
+                className="inline-block"
+                style={{ transformStyle: 'preserve-3d', willChange: 'transform, opacity' }}
+              >
+                {char}
+              </motion.span>
+            ))}
+          </span>
 
-        <br className="hidden lg:block" />
+          <br className="hidden lg:block" />
 
-        {/* Line 2: I'm Dolly */}
-        <span className="inline-block whitespace-nowrap">
-          {line2CharsPrefix.map((char, index) => (
-            <motion.span
-              key={`prefix-${index}`}
-              variants={charVariants}
-              className="inline-block"
-              style={{ transformStyle: 'preserve-3d' }}
-            >
-              {char === ' ' ? '\u00A0' : char}
-            </motion.span>
-          ))}
-          {line2CharsDolly.map((char, index) => (
-            <motion.span
-              key={`dolly-${index}`}
-              variants={charVariants}
-              className="inline-block"
-              style={{
-                color: 'var(--gold)',
-                textShadow: '0 0 30px rgba(0, 229, 201, 0.4)',
-                transformStyle: 'preserve-3d',
-              }}
-            >
-              {char}
-            </motion.span>
-          ))}
-        </span>
-      </motion.h1>
+          {/* Line 2: I'm Dolly */}
+          <span className="inline-block whitespace-nowrap">
+            {line2CharsPrefix.map((char, index) => (
+              <motion.span
+                key={`prefix-${index}`}
+                variants={charVariants}
+                className="inline-block"
+                style={{ transformStyle: 'preserve-3d', willChange: 'transform, opacity' }}
+              >
+                {char === ' ' ? '\u00A0' : char}
+              </motion.span>
+            ))}
+            {line2CharsDolly.map((char, index) => (
+              <motion.span
+                key={`dolly-${index}`}
+                variants={charVariants}
+                className="inline-block"
+                style={{
+                  color: 'var(--gold)',
+                  textShadow: '0 0 30px rgba(0, 229, 201, 0.4)',
+                  transformStyle: 'preserve-3d',
+                  willChange: 'transform, opacity',
+                }}
+              >
+                {char}
+              </motion.span>
+            ))}
+          </span>
+        </motion.h1>
       </AnimatePresence>
     </div>
   );
-}
+});
 
 export default function Hero() {
   const containerRef = useRef<HTMLElement>(null);
 
-  /* ── Mouse Parallax ── */
+  /* ── Mouse Parallax (Disabled on touch devices for mobile 60 FPS) ── */
   const mouseX      = useMotionValue(0);
   const mouseY      = useMotionValue(0);
   const spring      = { damping: 28, stiffness: 120, mass: 0.5 };
@@ -136,30 +136,26 @@ export default function Hero() {
   const glowX       = useTransform(smoothX, [-0.5, 0.5], [-24, 24]);
   const glowY       = useTransform(smoothY, [-0.5, 0.5], [-24, 24]);
 
-  const handleMouseMove = (e: React.MouseEvent) => {
+  const handleMouseMove = useCallback((e: React.MouseEvent) => {
     if (typeof window === 'undefined') return;
+    if ('ontouchstart' in window || navigator.maxTouchPoints > 0) return;
     mouseX.set(e.clientX / window.innerWidth - 0.5);
     mouseY.set(e.clientY / window.innerHeight - 0.5);
-  };
-  const handleMouseLeave = () => { mouseX.set(0); mouseY.set(0); };
+  }, [mouseX, mouseY]);
 
-  /* ── GSAP entrance ── */
-  useEffect(() => {
-    if (!containerRef.current) return;
-    const ctx = gsap.context(() => {
-      gsap.timeline({ defaults: { ease: 'power4.out' } })
-        .fromTo('.hero-left',    { opacity: 0, x: -30 }, { opacity: 1, x: 0, duration: 1, delay: 0.15 })
-        .fromTo('.hero-right',   { opacity: 0, x: 30 },  { opacity: 1, x: 0, duration: 1 }, '-=0.8')
-        .fromTo('.hero-portrait',{ opacity: 0, scale: 0.92, y: 30 }, { opacity: 1, scale: 1, y: 0, duration: 1.2, ease: 'power3.out' }, '-=0.9');
-    }, containerRef);
-    return () => ctx.revert();
+  const handleMouseLeave = useCallback(() => {
+    mouseX.set(0);
+    mouseY.set(0);
+  }, [mouseX, mouseY]);
+
+  const scrollTo = useCallback((id: string) => {
+    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
   }, []);
 
-  const scrollTo = (id: string) => {
-    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
-  };
-
-  const displaySocials = socials.filter((s) => ['instagram', 'youtube', 'tiktok', 'behance'].includes(s.icon));
+  const displaySocials = useMemo(
+    () => socials.filter((s) => ['instagram', 'youtube', 'tiktok', 'behance'].includes(s.icon)),
+    []
+  );
 
   return (
     <section
@@ -208,7 +204,12 @@ export default function Hero() {
         <div className="grid grid-cols-1 lg:grid-cols-[1fr_1.1fr_1fr] gap-8 xl:gap-12 items-center text-center lg:text-left">
 
           {/* ─── LEFT COLUMN: Split Text Greeting ─── */}
-          <div className="hero-left opacity-0 flex flex-col items-center lg:items-start order-2 lg:order-1">
+          <motion.div
+            initial={{ opacity: 0, x: -30 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1], delay: 0.15 }}
+            className="flex flex-col items-center lg:items-start order-2 lg:order-1"
+          >
             {/* Small label */}
             <div
               className="mb-4 flex items-center gap-2.5"
@@ -247,12 +248,15 @@ export default function Hero() {
                 );
               })}
             </div>
-          </div>
+          </motion.div>
 
           {/* ─── CENTER COLUMN: Centered Filmmaker Picture ─── */}
           <div className="flex flex-col justify-center items-center relative order-1 lg:order-2 my-4 lg:my-0">
             <motion.div
-              className="hero-portrait opacity-0 relative flex flex-col items-center"
+              initial={{ opacity: 0, scale: 0.92, y: 30 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              transition={{ duration: 1.1, ease: [0.16, 1, 0.3, 1], delay: 0.25 }}
+              className="relative flex flex-col items-center"
               style={{ x: portraitX, y: portraitY }}
             >
               {/* Radial glow behind portrait */}
@@ -291,7 +295,12 @@ export default function Hero() {
           </div>
 
           {/* ─── RIGHT COLUMN: "VISUAL TERROR IN EVERY FRAME" ─── */}
-          <div className="hero-right opacity-0 flex flex-col items-center lg:items-end text-center lg:text-right order-3">
+          <motion.div
+            initial={{ opacity: 0, x: 30 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1], delay: 0.35 }}
+            className="flex flex-col items-center lg:items-end text-center lg:text-right order-3"
+          >
             {/* Top label in solid white */}
             <p
               style={{
@@ -348,7 +357,7 @@ export default function Hero() {
                 EVERY FRAME
               </span>
             </p>
-          </div>
+          </motion.div>
 
         </div>
       </div>
@@ -359,7 +368,7 @@ export default function Hero() {
         onClick={() => scrollTo('about')}
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
-        transition={{ delay: 1.8, duration: 0.8 }}
+        transition={{ delay: 1.5, duration: 0.8 }}
         aria-label="Scroll down to About"
         style={{ background: 'none', border: 'none' }}
       >

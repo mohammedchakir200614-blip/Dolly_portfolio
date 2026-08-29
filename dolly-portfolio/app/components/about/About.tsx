@@ -1,11 +1,11 @@
 'use client';
 
-import React, { useRef, useEffect, useState } from 'react';
+import React, { useRef, useEffect, useState, memo } from 'react';
 import Image from 'next/image';
 import { motion, useInView } from 'framer-motion';
 import { aboutData } from '@/app/data/data';
 
-/* ── Animated counter hook ── */
+/* ── Throttled animated counter hook (~30 FPS) ── */
 function useCountUp(target: string, isActive: boolean) {
   const [display, setDisplay] = useState('0');
   useEffect(() => {
@@ -15,7 +15,7 @@ function useCountUp(target: string, isActive: boolean) {
     if (isNaN(num)) { setDisplay(target); return; }
     let start = 0;
     const duration = 1800;
-    const step = 16;
+    const step = 33; // Throttled step (30 FPS)
     const increment = num / (duration / step);
     const timer = setInterval(() => {
       start = Math.min(start + increment, num);
@@ -28,7 +28,7 @@ function useCountUp(target: string, isActive: boolean) {
 }
 
 /* ── Stat card ── */
-function StatCard({ stat, delay }: { stat: { value: string; label: string }; delay: number }) {
+const StatCard = memo(function StatCard({ stat, delay }: { stat: { value: string; label: string }; delay: number }) {
   const ref       = useRef<HTMLDivElement>(null);
   const inView    = useInView(ref, { once: true, margin: '-80px' });
   const displayed = useCountUp(stat.value, inView);
@@ -68,7 +68,7 @@ function StatCard({ stat, delay }: { stat: { value: string; label: string }; del
       </p>
     </motion.div>
   );
-}
+});
 
 /* ── Segments for typing animation ── */
 const paragraphSegments = [
@@ -85,7 +85,7 @@ const paragraphSegments = [
 /* Total length of text across all segments */
 const TOTAL_CHARS = paragraphSegments.reduce((sum, seg) => sum + seg.text.length, 0);
 
-function TypingParagraph() {
+const TypingParagraph = memo(function TypingParagraph() {
   const ref = useRef<HTMLParagraphElement>(null);
   const inView = useInView(ref, { once: true, margin: '-60px' });
   const [charCount, setCharCount] = useState(0);
@@ -93,13 +93,15 @@ function TypingParagraph() {
   useEffect(() => {
     if (!inView) return;
     let current = 0;
+    const stepMs = 36; // ~30 FPS frame rate
+    const charsPerStep = 2; // Batched 2 characters per frame to maintain identical visual typing speed while cutting re-renders by 50%
     const timer = setInterval(() => {
-      current += 1;
-      setCharCount(current);
+      current += charsPerStep;
+      setCharCount(Math.min(current, TOTAL_CHARS));
       if (current >= TOTAL_CHARS) {
         clearInterval(timer);
       }
-    }, 18); // Typing speed per character (ms)
+    }, stepMs);
 
     return () => clearInterval(timer);
   }, [inView]);
@@ -155,7 +157,7 @@ function TypingParagraph() {
       )}
     </p>
   );
-}
+});
 
 export default function About() {
   return (
@@ -206,7 +208,7 @@ export default function About() {
                 src="/dolly-png.png"
                 alt="DOOLLY — Filmmaker & Visual Storyteller"
                 fill
-                priority
+                loading="lazy"
                 className="object-contain object-center scale-105 group-hover:scale-110 transition-transform duration-700"
                 sizes="(max-width: 1024px) 100vw, 50vw"
               />

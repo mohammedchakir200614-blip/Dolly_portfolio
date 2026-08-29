@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { motion, useScroll, useMotionValueEvent, AnimatePresence } from 'framer-motion';
 
 const navItems = [
@@ -19,7 +19,8 @@ export default function Navbar() {
   const { scrollY } = useScroll();
 
   useMotionValueEvent(scrollY, 'change', (latest) => {
-    setIsScrolled(latest > 40);
+    const scrolled = latest > 40;
+    setIsScrolled((prev) => (prev !== scrolled ? scrolled : prev));
   });
 
   /* Active section tracking */
@@ -28,7 +29,10 @@ export default function Navbar() {
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
-          if (entry.isIntersecting) setActiveSection(entry.target.id);
+          if (entry.isIntersecting) {
+            const id = entry.target.id;
+            setActiveSection((prev) => (prev !== id ? id : prev));
+          }
         });
       },
       { threshold: 0.25, rootMargin: '-80px 0px 0px 0px' }
@@ -52,7 +56,7 @@ export default function Navbar() {
     return () => { document.body.style.overflow = ''; };
   }, [isMobileMenuOpen]);
 
-  const scrollToSection = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
+  const scrollToSection = useCallback((e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
     e.preventDefault();
     const targetId = href.replace('#', '');
     const element  = document.getElementById(targetId);
@@ -61,7 +65,7 @@ export default function Navbar() {
       setActiveSection(targetId);
       setIsMobileMenuOpen(false);
     }
-  };
+  }, []);
 
   return (
     <>

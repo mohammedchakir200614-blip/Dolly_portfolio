@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useCallback } from 'react';
 import { motion } from 'framer-motion';
 import { Copy, Check } from 'lucide-react';
 import { contactData } from '@/app/data/data';
@@ -8,11 +8,11 @@ import { contactData } from '@/app/data/data';
 export default function Contact() {
   const [copied, setCopied] = useState(false);
 
-  const handleCopyEmail = () => {
+  const handleCopyEmail = useCallback(() => {
     navigator.clipboard.writeText(contactData.email);
     setCopied(true);
     setTimeout(() => setCopied(false), 2500);
-  };
+  }, []);
 
   return (
     <section

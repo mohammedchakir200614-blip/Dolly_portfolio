@@ -181,6 +181,13 @@ body {
   opacity: 0.032;
   background-image: url('data:image/svg+xml;charset=utf8,%3Csvg viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg"%3E%3Cfilter id="n"%3E%3CfeTurbulence type="fractalNoise" baseFrequency="0.72" numOctaves="4" stitchTiles="stitch"/%3E%3C/filter%3E%3Crect width="100%25" height="100%25" filter="url(%23n)"/%3E%3C/svg%3E');
   animation: grain-shift 9s steps(10) infinite;
+  transform: translateZ(0);
+}
+
+@media (max-width: 768px), (hover: none) {
+  .grain-overlay {
+    animation: none; /* Disable 10 FPS translate animation on mobile to save GPU compositing */
+  }
 }
 
 @keyframes grain-shift {
@@ -235,6 +242,12 @@ body {
   pointer-events: none;
 }
 
+@media (max-width: 768px) {
+  .cinematic-bg-deep::before {
+    animation: none;
+  }
+}
+
 @keyframes glow-drift {
   0%   { opacity: 0.8; transform: translateY(0px) scale(1); }
   50%  { opacity: 1; transform: translateY(-20px) scale(1.02); }
@@ -274,6 +287,19 @@ body {
   border: 1px solid rgba(255, 255, 255, 0.12);
   box-shadow: 0 12px 36px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.12);
   transition: border-color 0.35s ease, box-shadow 0.35s ease, transform 0.35s ease, background 0.35s ease;
+}
+
+@media (max-width: 768px) {
+  .glass-nav {
+    background: rgba(5, 8, 7, 0.94);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+  }
+  .glass-card {
+    background: rgba(18, 24, 22, 0.65);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+  }
 }
 
 .glass-card:hover {

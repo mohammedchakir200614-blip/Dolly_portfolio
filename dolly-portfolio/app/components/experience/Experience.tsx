@@ -1,8 +1,111 @@
 'use client';
 
-import React from 'react';
+import React, { memo } from 'react';
 import { motion } from 'framer-motion';
-import { experiences } from '@/app/data/data';
+import { experiences, ExperienceItem } from '@/app/data/data';
+
+const ExperienceCard = memo(function ExperienceCard({
+  exp,
+  idx,
+}: {
+  exp: ExperienceItem;
+  idx: number;
+}) {
+  return (
+    <motion.div
+      initial={{ opacity: 0, x: 24 }}
+      whileInView={{ opacity: 1, x: 0 }}
+      viewport={{ once: true, margin: '-60px' }}
+      transition={{ delay: idx * 0.08, duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
+      className="relative sm:pl-10"
+    >
+      {/* Timeline dot */}
+      <div className="timeline-dot hidden sm:block" aria-hidden="true" />
+
+      {/* Card */}
+      <div
+        className="glass-card rounded-2xl group transition-all duration-350 hover:border-[rgba(212,175,55,0.28)] hover:shadow-[0_8px_40px_rgba(212,175,55,0.08)]"
+        style={{
+          padding: '1.6rem 1.8rem',
+          marginBottom: '1.25rem',
+          border: '1px solid rgba(255,255,255,0.07)',
+        }}
+      >
+        {/* Top row: role + date */}
+        <div className="flex flex-wrap items-start justify-between gap-3 mb-4">
+          <div>
+            <h3
+              style={{
+                fontFamily: 'var(--font-display)',
+                fontSize: '1.05rem',
+                fontWeight: 600,
+                color: 'var(--text-primary)',
+                letterSpacing: '-0.01em',
+              }}
+            >
+              {exp.role}
+            </h3>
+            <p
+              style={{
+                fontFamily: 'var(--font-display)',
+                fontSize: '0.8rem',
+                fontWeight: 500,
+                color: 'var(--gold)',
+                marginTop: '0.2rem',
+                letterSpacing: '0.02em',
+              }}
+            >
+              {exp.company}
+            </p>
+          </div>
+
+          <span
+            className="flex items-center gap-1.5 rounded-full"
+            style={{
+              padding: '0.35rem 0.9rem',
+              background: 'rgba(212,175,55,0.08)',
+              border: '1px solid rgba(212,175,55,0.2)',
+              fontFamily: 'var(--font-display)',
+              fontSize: '0.72rem',
+              fontWeight: 500,
+              color: 'var(--gold)',
+              letterSpacing: '0.04em',
+              flexShrink: 0,
+            }}
+          >
+            {exp.period}
+          </span>
+        </div>
+
+        {/* Missions */}
+        <ul className="space-y-2">
+          {exp.missions.map((mission, mIdx) => (
+            <li
+              key={mIdx}
+              className="flex items-start gap-2.5"
+            >
+              <span
+                className="w-1 h-1 rounded-full flex-shrink-0 mt-[0.45rem]"
+                style={{ background: 'var(--gold)', opacity: 0.7 }}
+                aria-hidden="true"
+              />
+              <span
+                style={{
+                  fontFamily: 'var(--font-body)',
+                  fontSize: '0.875rem',
+                  color: 'var(--text-secondary)',
+                  lineHeight: 1.5,
+                }}
+              >
+                {mission}
+              </span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </motion.div>
+  );
+});
 
 export default function Experience() {
   return (
@@ -87,108 +190,7 @@ export default function Experience() {
 
             <div className="space-y-0">
               {experiences.map((exp, idx) => (
-                <motion.div
-                  key={exp.id}
-                  initial={{ opacity: 0, x: 24 }}
-                  whileInView={{ opacity: 1, x: 0 }}
-                  viewport={{ once: true, margin: '-60px' }}
-                  transition={{ delay: idx * 0.08, duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
-                  className="relative sm:pl-10"
-                >
-                  {/* Timeline dot */}
-                  <div className="timeline-dot hidden sm:block" aria-hidden="true" />
-
-                  {/* Card */}
-                  <div
-                    className="glass-card rounded-2xl group"
-                    style={{
-                      padding: '1.6rem 1.8rem',
-                      marginBottom: '1.25rem',
-                      border: '1px solid rgba(255,255,255,0.07)',
-                      transition: 'border-color 0.35s ease, box-shadow 0.35s ease',
-                    }}
-                    onMouseEnter={(e) => {
-                      (e.currentTarget as HTMLDivElement).style.borderColor = 'rgba(212,175,55,0.28)';
-                      (e.currentTarget as HTMLDivElement).style.boxShadow = '0 8px 40px rgba(212,175,55,0.08)';
-                    }}
-                    onMouseLeave={(e) => {
-                      (e.currentTarget as HTMLDivElement).style.borderColor = 'rgba(255,255,255,0.07)';
-                      (e.currentTarget as HTMLDivElement).style.boxShadow = 'none';
-                    }}
-                  >
-                    {/* Top row: role + date */}
-                    <div className="flex flex-wrap items-start justify-between gap-3 mb-4">
-                      <div>
-                        <h3
-                          style={{
-                            fontFamily: 'var(--font-display)',
-                            fontSize: '1.05rem',
-                            fontWeight: 600,
-                            color: 'var(--text-primary)',
-                            letterSpacing: '-0.01em',
-                          }}
-                        >
-                          {exp.role}
-                        </h3>
-                        <p
-                          style={{
-                            fontFamily: 'var(--font-display)',
-                            fontSize: '0.8rem',
-                            fontWeight: 500,
-                            color: 'var(--gold)',
-                            marginTop: '0.2rem',
-                            letterSpacing: '0.02em',
-                          }}
-                        >
-                          {exp.company}
-                        </p>
-                      </div>
-
-                      <span
-                        className="flex items-center gap-1.5 rounded-full"
-                        style={{
-                          padding: '0.35rem 0.9rem',
-                          background: 'rgba(212,175,55,0.08)',
-                          border: '1px solid rgba(212,175,55,0.2)',
-                          fontFamily: 'var(--font-display)',
-                          fontSize: '0.72rem',
-                          fontWeight: 500,
-                          color: 'var(--gold)',
-                          letterSpacing: '0.04em',
-                          flexShrink: 0,
-                        }}
-                      >
-                        {exp.period}
-                      </span>
-                    </div>
-
-                    {/* Missions */}
-                    <ul className="space-y-2">
-                      {exp.missions.map((mission, mIdx) => (
-                        <li
-                          key={mIdx}
-                          className="flex items-start gap-2.5"
-                        >
-                          <span
-                            className="w-1 h-1 rounded-full flex-shrink-0 mt-[0.45rem]"
-                            style={{ background: 'var(--gold)', opacity: 0.7 }}
-                            aria-hidden="true"
-                          />
-                          <span
-                            style={{
-                              fontFamily: 'var(--font-body)',
-                              fontSize: '0.875rem',
-                              color: 'var(--text-secondary)',
-                              lineHeight: 1.5,
-                            }}
-                          >
-                            {mission}
-                          </span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                </motion.div>
+                <ExperienceCard key={exp.id} exp={exp} idx={idx} />
               ))}
             </div>
           </div>

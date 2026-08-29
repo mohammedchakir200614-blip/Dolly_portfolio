@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, memo } from 'react';
 import Image from 'next/image';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Play, X, ArrowUpRight } from 'lucide-react';
@@ -23,11 +23,160 @@ function getEmbedUrl(url: string): string {
   return url;
 }
 
+const ProjectCard = memo(function ProjectCard({
+  project,
+  idx,
+  onSelect,
+}: {
+  project: ProjectItem;
+  idx: number;
+  onSelect: (p: ProjectItem) => void;
+}) {
+  return (
+    <motion.article
+      id={`project-${project.id}`}
+      initial={{ opacity: 0, y: 30 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true }}
+      transition={{ delay: idx * 0.1, duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+      className="portfolio-card group glass-card rounded-2xl overflow-hidden flex flex-col transition-all duration-350 hover:border-[rgba(0,229,201,0.45)] hover:bg-[rgba(0,229,201,0.04)]"
+      style={{
+        border: '1px solid rgba(255, 255, 255, 0.12)',
+        background: 'rgba(255, 255, 255, 0.03)',
+      }}
+    >
+      {/* Thumbnail — dominant element */}
+      <div
+        className="relative overflow-hidden cursor-pointer"
+        style={{ aspectRatio: '16/10', flexShrink: 0 }}
+        onClick={() => onSelect(project)}
+        role="button"
+        tabIndex={0}
+        onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') onSelect(project); }}
+        aria-label={`Watch ${project.title} — ${project.subtitle}`}
+      >
+        <Image
+          src={project.image}
+          alt={`${project.title} — ${project.subtitle}`}
+          fill
+          className="portfolio-card-img object-cover"
+          sizes="(max-width: 640px) 100vw, (max-width: 1200px) 50vw, 33vw"
+          loading="lazy"
+        />
+
+        {/* Gradient overlay */}
+        <div
+          className="absolute inset-0 transition-opacity duration-500 group-hover:opacity-70"
+          style={{ background: 'linear-gradient(to top, rgba(8,8,8,0.85) 0%, rgba(8,8,8,0.25) 50%, transparent 100%)', opacity: 0.85 }}
+          aria-hidden="true"
+        />
+
+        {/* Play button */}
+        <div className="absolute inset-0 flex items-center justify-center">
+          <motion.div
+            className="w-14 h-14 rounded-full flex items-center justify-center"
+            style={{
+              background: 'var(--gold)',
+              color: '#000',
+              boxShadow: '0 0 30px rgba(212,175,55,0.4)',
+            }}
+            whileHover={{ scale: 1.12 }}
+            whileTap={{ scale: 0.95 }}
+            transition={{ duration: 0.25 }}
+          >
+            <Play className="w-5 h-5 fill-current translate-x-0.5" aria-hidden="true" />
+          </motion.div>
+        </div>
+
+        {/* Category badge */}
+        <span
+          className="absolute top-4 left-4 rounded-full"
+          style={{
+            padding: '0.35rem 0.85rem',
+            background: 'rgba(8,8,8,0.75)',
+            border: '1px solid rgba(255,255,255,0.14)',
+            backdropFilter: 'blur(10px)',
+            fontFamily: 'var(--font-display)',
+            fontSize: '0.68rem',
+            fontWeight: 600,
+            color: 'rgba(255,255,255,0.88)',
+            letterSpacing: '0.08em',
+            textTransform: 'uppercase',
+          }}
+        >
+          {project.tag}
+        </span>
+      </div>
+
+      {/* Card body — compact */}
+      <div
+        className="flex flex-col flex-1"
+        style={{ padding: '1.3rem 1.5rem 1.5rem' }}
+      >
+        <h3
+          style={{
+            fontFamily: 'var(--font-display)',
+            fontSize: '1.05rem',
+            fontWeight: 600,
+            color: 'var(--text-primary)',
+            lineHeight: 1.25,
+            letterSpacing: '-0.01em',
+          }}
+        >
+          {project.title}
+        </h3>
+        <p
+          style={{
+            fontFamily: 'var(--font-display)',
+            fontSize: '0.75rem',
+            fontWeight: 500,
+            color: 'var(--gold)',
+            marginTop: '0.2rem',
+            letterSpacing: '0.02em',
+          }}
+        >
+          {project.subtitle}
+        </p>
+        <p
+          style={{
+            fontFamily: 'var(--font-body)',
+            fontSize: '0.82rem',
+            color: 'var(--text-secondary)',
+            marginTop: '0.55rem',
+            lineHeight: 1.55,
+          }}
+        >
+          {project.description}
+        </p>
+
+        <button
+          id={`project-watch-${project.id}`}
+          onClick={() => onSelect(project)}
+          className="btn-shine mt-4 inline-flex items-center gap-2 rounded-full w-full justify-center transition-all duration-300 group-cta hover:bg-[var(--gold)] hover:text-black hover:border-[var(--gold)]"
+          style={{
+            padding: '0.65rem 1rem',
+            background: 'rgba(255,255,255,0.05)',
+            border: '1px solid rgba(255,255,255,0.1)',
+            fontFamily: 'var(--font-display)',
+            fontSize: '0.78rem',
+            fontWeight: 600,
+            color: 'rgba(255,255,255,0.75)',
+          }}
+        >
+          <span>Watch</span>
+          <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
+        </button>
+      </div>
+    </motion.article>
+  );
+});
+
 export default function Portfolio() {
   const [selected, setSelected] = useState<ProjectItem | null>(null);
 
   /* ── ESC to close + body scroll lock ── */
   const close = useCallback(() => setSelected(null), []);
+  const handleSelect = useCallback((project: ProjectItem) => setSelected(project), []);
 
   useEffect(() => {
     if (!selected) { document.body.style.overflow = ''; return; }
@@ -84,169 +233,12 @@ export default function Portfolio() {
         {/* ── 3-column grid with generous top spacing ── */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8 mt-12 lg:mt-16">
           {projects.map((project, idx) => (
-            <motion.article
+            <ProjectCard
               key={project.id}
-              id={`project-${project.id}`}
-              initial={{ opacity: 0, y: 30 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ delay: idx * 0.1, duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-              className="portfolio-card group glass-card rounded-2xl overflow-hidden flex flex-col"
-              style={{
-                border: '1px solid rgba(255, 255, 255, 0.12)',
-                background: 'rgba(255, 255, 255, 0.03)',
-                backdropFilter: 'blur(20px)',
-                WebkitBackdropFilter: 'blur(20px)',
-                boxShadow: '0 12px 36px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.12)',
-              }}
-              onMouseEnter={(e) => {
-                const el = e.currentTarget as HTMLElement;
-                el.style.borderColor = 'rgba(0, 229, 201, 0.45)';
-                el.style.background  = 'rgba(0, 229, 201, 0.04)';
-                el.style.boxShadow   = '0 20px 50px rgba(0, 229, 201, 0.18), inset 0 1px 0 rgba(0, 229, 201, 0.3)';
-              }}
-              onMouseLeave={(e) => {
-                const el = e.currentTarget as HTMLElement;
-                el.style.borderColor = 'rgba(255, 255, 255, 0.12)';
-                el.style.background  = 'rgba(255, 255, 255, 0.03)';
-                el.style.boxShadow   = '0 12px 36px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.12)';
-              }}
-            >
-              {/* Thumbnail — dominant element */}
-              <div
-                className="relative overflow-hidden cursor-pointer"
-                style={{ aspectRatio: '16/10', flexShrink: 0 }}
-                onClick={() => setSelected(project)}
-                role="button"
-                tabIndex={0}
-                onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') setSelected(project); }}
-                aria-label={`Watch ${project.title} — ${project.subtitle}`}
-              >
-                <Image
-                  src={project.image}
-                  alt={`${project.title} — ${project.subtitle}`}
-                  fill
-                  className="portfolio-card-img object-cover"
-                  sizes="(max-width: 640px) 100vw, (max-width: 1200px) 50vw, 33vw"
-                  loading="lazy"
-                />
-
-                {/* Gradient overlay */}
-                <div
-                  className="absolute inset-0 transition-opacity duration-500 group-hover:opacity-70"
-                  style={{ background: 'linear-gradient(to top, rgba(8,8,8,0.85) 0%, rgba(8,8,8,0.25) 50%, transparent 100%)', opacity: 0.85 }}
-                  aria-hidden="true"
-                />
-
-                {/* Play button */}
-                <div className="absolute inset-0 flex items-center justify-center">
-                  <motion.div
-                    className="w-14 h-14 rounded-full flex items-center justify-center"
-                    style={{
-                      background: 'var(--gold)',
-                      color: '#000',
-                      boxShadow: '0 0 30px rgba(212,175,55,0.4)',
-                    }}
-                    whileHover={{ scale: 1.12 }}
-                    whileTap={{ scale: 0.95 }}
-                    transition={{ duration: 0.25 }}
-                  >
-                    <Play className="w-5 h-5 fill-current translate-x-0.5" aria-hidden="true" />
-                  </motion.div>
-                </div>
-
-                {/* Category badge */}
-                <span
-                  className="absolute top-4 left-4 rounded-full"
-                  style={{
-                    padding: '0.35rem 0.85rem',
-                    background: 'rgba(8,8,8,0.75)',
-                    border: '1px solid rgba(255,255,255,0.14)',
-                    backdropFilter: 'blur(10px)',
-                    fontFamily: 'var(--font-display)',
-                    fontSize: '0.68rem',
-                    fontWeight: 600,
-                    color: 'rgba(255,255,255,0.88)',
-                    letterSpacing: '0.08em',
-                    textTransform: 'uppercase',
-                  }}
-                >
-                  {project.tag}
-                </span>
-              </div>
-
-              {/* Card body — compact */}
-              <div
-                className="flex flex-col flex-1"
-                style={{ padding: '1.3rem 1.5rem 1.5rem' }}
-              >
-                <h3
-                  style={{
-                    fontFamily: 'var(--font-display)',
-                    fontSize: '1.05rem',
-                    fontWeight: 600,
-                    color: 'var(--text-primary)',
-                    lineHeight: 1.25,
-                    letterSpacing: '-0.01em',
-                  }}
-                >
-                  {project.title}
-                </h3>
-                <p
-                  style={{
-                    fontFamily: 'var(--font-display)',
-                    fontSize: '0.75rem',
-                    fontWeight: 500,
-                    color: 'var(--gold)',
-                    marginTop: '0.2rem',
-                    letterSpacing: '0.02em',
-                  }}
-                >
-                  {project.subtitle}
-                </p>
-                <p
-                  style={{
-                    fontFamily: 'var(--font-body)',
-                    fontSize: '0.82rem',
-                    color: 'var(--text-secondary)',
-                    marginTop: '0.55rem',
-                    lineHeight: 1.55,
-                  }}
-                >
-                  {project.description}
-                </p>
-
-                <button
-                  id={`project-watch-${project.id}`}
-                  onClick={() => setSelected(project)}
-                  className="btn-shine mt-4 inline-flex items-center gap-2 rounded-full w-full justify-center transition-all duration-300 group-cta"
-                  style={{
-                    padding: '0.65rem 1rem',
-                    background: 'rgba(255,255,255,0.05)',
-                    border: '1px solid rgba(255,255,255,0.1)',
-                    fontFamily: 'var(--font-display)',
-                    fontSize: '0.78rem',
-                    fontWeight: 600,
-                    color: 'rgba(255,255,255,0.75)',
-                  }}
-                  onMouseEnter={(e) => {
-                    const el = e.currentTarget as HTMLElement;
-                    el.style.background = 'var(--gold)';
-                    el.style.color = '#000';
-                    el.style.borderColor = 'var(--gold)';
-                  }}
-                  onMouseLeave={(e) => {
-                    const el = e.currentTarget as HTMLElement;
-                    el.style.background = 'rgba(255,255,255,0.05)';
-                    el.style.color = 'rgba(255,255,255,0.75)';
-                    el.style.borderColor = 'rgba(255,255,255,0.1)';
-                  }}
-                >
-                  <span>Watch</span>
-                  <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
-                </button>
-              </div>
-            </motion.article>
+              project={project}
+              idx={idx}
+              onSelect={handleSelect}
+            />
           ))}
         </div>
       </div>
@@ -260,7 +252,7 @@ export default function Portfolio() {
             exit={{ opacity: 0 }}
             transition={{ duration: 0.35 }}
             className="fixed inset-0 z-[100] flex items-center justify-center p-4 sm:p-8"
-            style={{ background: 'rgba(0,0,0,0.93)', backdropFilter: 'blur(24px)' }}
+            style={{ background: 'rgba(0,0,0,0.93)', backdropFilter: 'blur(16px)' }}
             onClick={close}
             role="dialog"
             aria-modal="true"
@@ -313,19 +305,9 @@ export default function Portfolio() {
                 <button
                   id="modal-close"
                   onClick={close}
-                  className="flex-shrink-0 w-10 h-10 rounded-full flex items-center justify-center transition-all ml-4"
+                  className="flex-shrink-0 w-10 h-10 rounded-full flex items-center justify-center transition-all ml-4 bg-[rgba(255,255,255,0.08)] text-[rgba(255,255,255,0.8)] hover:bg-[rgba(212,175,55,0.18)] hover:text-[var(--gold)]"
                   style={{
-                    background: 'rgba(255,255,255,0.08)',
                     border: '1px solid rgba(255,255,255,0.12)',
-                    color: 'rgba(255,255,255,0.8)',
-                  }}
-                  onMouseEnter={(e) => {
-                    (e.currentTarget as HTMLElement).style.background = 'rgba(212,175,55,0.18)';
-                    (e.currentTarget as HTMLElement).style.color = 'var(--gold)';
-                  }}
-                  onMouseLeave={(e) => {
-                    (e.currentTarget as HTMLElement).style.background = 'rgba(255,255,255,0.08)';
-                    (e.currentTarget as HTMLElement).style.color = 'rgba(255,255,255,0.8)';
                   }}
                   aria-label="Close video"
                 >
