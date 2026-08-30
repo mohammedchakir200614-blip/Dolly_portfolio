@@ -186,7 +186,8 @@ body {
 
 @media (max-width: 768px), (hover: none) {
   .grain-overlay {
-    animation: none; /* Disable 10 FPS translate animation on mobile to save GPU compositing */
+    display: none;
+    animation: none;
   }
 }
 
