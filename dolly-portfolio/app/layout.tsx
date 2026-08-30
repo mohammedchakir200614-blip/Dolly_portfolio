@@ -21,9 +21,14 @@ export const metadata: Metadata = {
   description: "Cinematic films. Commercial visuals. Unforgettable stories. DOOLLY is a filmmaker and visual storyteller based in Marrakech, Morocco, available worldwide.",
   keywords: ["DOOLLY", "filmmaker", "cinematographer", "visual storyteller", "Marrakech", "Morocco", "commercial films", "automotive cinematography", "luxury real estate films"],
   icons: {
-    icon: "/profile.png",
-    shortcut: "/profile.png",
-    apple: "/profile.png",
+    icon: [
+      { url: '/favicon.png', sizes: '32x32', type: 'image/png' },
+      { url: '/icon.png', sizes: '512x512', type: 'image/png' },
+    ],
+    shortcut: '/favicon.png',
+    apple: [
+      { url: '/apple-touch-icon.png', sizes: '180x180', type: 'image/png' },
+    ],
   },
   openGraph: {
     title: "DOOLLY — Filmmaker & Visual Storyteller",

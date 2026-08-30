@@ -44,80 +44,66 @@ const line2CharsPrefix = Array.from("I'm ");
 const line2CharsDolly = Array.from("Dolly");
 
 const AnimatedHelloDolly = memo(function AnimatedHelloDolly() {
-  const [key, setKey] = useState(0);
-
-  useEffect(() => {
-    const timer = setInterval(() => {
-      setKey((prev) => prev + 1);
-    }, 7000);
-
-    return () => clearInterval(timer);
-  }, []);
-
   return (
     <div style={{ perspective: '1000px' }} className="mb-6">
-      <AnimatePresence mode="wait">
-        <motion.h1
-          key={key}
-          variants={containerVariants}
-          initial="hidden"
-          animate="visible"
-          exit="hidden"
-          style={{
-            fontFamily: 'var(--font-display)',
-            fontSize: 'clamp(3.5rem, 6.2vw, 6.8rem)',
-            fontWeight: 700,
-            lineHeight: 0.98,
-            letterSpacing: '-0.035em',
-            color: '#fff',
-          }}
-        >
-          {/* Line 1: Hello, */}
-          <span className="inline-block whitespace-nowrap">
-            {line1Chars.map((char, index) => (
-              <motion.span
-                key={`line1-${index}`}
-                variants={charVariants}
-                className="inline-block"
-                style={{ transformStyle: 'preserve-3d', willChange: 'transform, opacity' }}
-              >
-                {char}
-              </motion.span>
-            ))}
-          </span>
+      <motion.h1
+        variants={containerVariants}
+        initial="hidden"
+        animate="visible"
+        style={{
+          fontFamily: 'var(--font-display)',
+          fontSize: 'clamp(3.5rem, 6.2vw, 6.8rem)',
+          fontWeight: 700,
+          lineHeight: 0.98,
+          letterSpacing: '-0.035em',
+          color: '#fff',
+        }}
+      >
+        {/* Line 1: Hello, */}
+        <span className="inline-block whitespace-nowrap">
+          {line1Chars.map((char, index) => (
+            <motion.span
+              key={`line1-${index}`}
+              variants={charVariants}
+              className="inline-block"
+              style={{ transformStyle: 'preserve-3d', willChange: 'transform, opacity' }}
+            >
+              {char}
+            </motion.span>
+          ))}
+        </span>
 
-          <br className="hidden lg:block" />
+        <br className="hidden lg:block" />
 
-          {/* Line 2: I'm Dolly */}
-          <span className="inline-block whitespace-nowrap">
-            {line2CharsPrefix.map((char, index) => (
-              <motion.span
-                key={`prefix-${index}`}
-                variants={charVariants}
-                className="inline-block"
-                style={{ transformStyle: 'preserve-3d', willChange: 'transform, opacity' }}
-              >
-                {char === ' ' ? '\u00A0' : char}
-              </motion.span>
-            ))}
-            {line2CharsDolly.map((char, index) => (
-              <motion.span
-                key={`dolly-${index}`}
-                variants={charVariants}
-                className="inline-block"
-                style={{
-                  color: 'var(--gold)',
-                  textShadow: '0 0 30px rgba(0, 229, 201, 0.4)',
-                  transformStyle: 'preserve-3d',
-                  willChange: 'transform, opacity',
-                }}
-              >
-                {char}
-              </motion.span>
-            ))}
-          </span>
-        </motion.h1>
-      </AnimatePresence>
+        {/* Line 2: I'm Dolly */}
+        <span className="inline-block whitespace-nowrap">
+          {line2CharsPrefix.map((char, index) => (
+            <motion.span
+              key={`prefix-${index}`}
+              variants={charVariants}
+              className="inline-block"
+              style={{ transformStyle: 'preserve-3d', willChange: 'transform, opacity' }}
+            >
+              {char === ' ' ? '\u00A0' : char}
+            </motion.span>
+          ))}
+          {line2CharsDolly.map((char, index) => (
+            <motion.span
+              key={`dolly-${index}`}
+              variants={charVariants}
+              className="inline-block"
+              style={{
+                color: 'var(--gold)',
+                textShadow: '0 0 30px rgba(0, 229, 201, 0.4)',
+                transformStyle: 'preserve-3d',
+                willChange: 'transform, opacity',
+              }}
+            >
+              {char}
+            </motion.span>
+          ))}
+        </span>
+      </motion.h1>
     </div>
   );
 });
@@ -173,9 +159,10 @@ export default function Hero() {
 
         {/* Center glowing light source */}
         <motion.div
-          className="absolute rounded-full blur-[140px] -translate-x-1/2 -translate-y-1/2"
+          className="absolute rounded-full blur-[60px] md:blur-[140px] -translate-x-1/2 -translate-y-1/2"
           style={{
-            width: 580, height: 580,
+            width: 'clamp(280px, 50vw, 580px)',
+            height: 'clamp(280px, 50vw, 580px)',
             left: '50%', top: '48%',
             background: 'radial-gradient(circle, rgba(0, 229, 201, 0.22) 0%, transparent 65%)',
             x: glowX, y: glowY,

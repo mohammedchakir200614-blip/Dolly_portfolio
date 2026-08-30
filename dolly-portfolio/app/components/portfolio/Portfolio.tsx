@@ -198,7 +198,7 @@ export default function Portfolio() {
       {/* Background atmosphere */}
       <div className="absolute inset-0 pointer-events-none" aria-hidden="true">
         <div
-          className="absolute blur-[130px] rounded-full"
+          className="absolute blur-[50px] md:blur-[130px] rounded-full"
           style={{
             width: '50%', height: '55%',
             right: '-5%', bottom: '10%',

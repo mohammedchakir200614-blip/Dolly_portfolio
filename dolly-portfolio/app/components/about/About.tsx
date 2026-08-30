@@ -169,7 +169,7 @@ export default function About() {
       {/* Background atmosphere */}
       <div className="absolute inset-0 pointer-events-none" aria-hidden="true">
         <div
-          className="absolute blur-[120px] rounded-full"
+          className="absolute blur-[50px] md:blur-[120px] rounded-full"
           style={{
             width: '50%', height: '60%',
             left: '-10%', top: '20%',
@@ -177,7 +177,7 @@ export default function About() {
           }}
         />
         <div
-          className="absolute blur-[100px] rounded-full"
+          className="absolute blur-[40px] md:blur-[100px] rounded-full"
           style={{
             width: '40%', height: '50%',
             right: '0', top: '30%',

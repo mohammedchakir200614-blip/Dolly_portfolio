@@ -23,7 +23,7 @@ export default function Contact() {
       {/* Background atmosphere glow */}
       <div className="absolute inset-0 pointer-events-none" aria-hidden="true">
         <div
-          className="absolute blur-[140px] rounded-full"
+          className="absolute blur-[50px] md:blur-[140px] rounded-full"
           style={{
             width: '50%', height: '50%',
             left: '25%', top: '25%',
